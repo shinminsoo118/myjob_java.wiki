@@ -14,5 +14,14 @@
 - MongDB 데이터구조
 1) Database - Collection(table 개념) - Document(low대신에 column이라는 개념이 없다)
 2) RDBMS의 table이 아니라 collection에 JSON형태의 Document를 넣습니다.
+3) Document 하나의 하나의 로우임.
+```sql
+MongoDB Document 예)
+
+{
+    "_id": ObjectId("5099803df3f42312312391"),
+    "username": "davelee",
+    "name": { first: "Dave", last: "Lee" }
+}
+```
 ![](https://www.fun-coding.org/00_Images/nosqlstructure.png)
-3) 
