@@ -25,3 +25,4 @@ MongoDB Document 예)
 }
 ```
 ![](https://www.fun-coding.org/00_Images/nosqlstructure.png)
+![](https://www.fun-coding.org/00_Images/mongodb_mysql.png)
