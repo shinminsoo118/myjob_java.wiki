@@ -49,6 +49,15 @@ MongoDB Document 예)
 sticky session을 이용하면 한 클라이언트의 세션 트랜잭션 작업은 한 서버에서만 일어나기때문에 이중화된 다른 서버에 해당 사용자의 세션이 없더라도 이용에 문제가 생기지 않습니다. 하지만 이때 서버 한대에 장애가 발생하면 도중에 다른 서버로 접속을 하게 되기때문에 세션정보가 없어 문제가 발생할 수 있습니다. 그래서 Tomcat의 기능중에는 세션 복제기능을 켜두면 이중화된 톰캣간에 multicast방식으로 공유하고 싶은 정보의 전파가 가능하게 됩니다. 하지만 이 기능이 서로 다른 톰켓에 반영되는데에는 생각보다 시간이 오래 걸립니다. 어쨋든 결론적으로 한쪽 톰켓에 세션이 없더라도 세션을 갖고있는 다른 톰켓과 공유를 할 수 있게 됩니다.
 
 ```sql
+
+LoadModule jk_module modules/mod_jk.so
+JkWorkersFile "conf/workers.properties"
+JkLogFile logs/mod_jk.log
+JkLogLevel error
+JkMount /- loadbllance
+
+------------------------------------------------------------------------------------------
+
 worker.list=tomcat1,tomcat2,loadballance
 worker.tomcat1.type=ajp13
 worker.tomcat1.host=localhost
