@@ -95,7 +95,85 @@ worker.loadballance.type=lb
 worker.loadballance.sticky_session=1
 worker.loadballance.balanced_workers=tomcat1, tomcat2
 
+
+-------------------------------------------------------------------------------------------------------------
+
+<Connector port="9006" maxHttpHeaderSize="8192" maxKeepAliveRequests="-1"
+maxThreads="1000" minSpareThreads="500" maxSpareThreads="500"
+enableLoopups="false" redirectPort="8443" acceptCount="500"
+compression="on" compressionMinSize="2048" noCompressionUserAgents="gozilla.graviata"
+compressableMimeType="text/html,text/xml,text/plain,text/javascript,text/css"
+connectionTimeout="600000" disabledUploadTimeout="true" Server=""
+protocol="AJP/1.3" />
+<Engine jvmRoute="tomcat1" name="Catalina" defaultHost="localhost">
+
+<Connector port="9007" maxHttpHeaderSize="8192" maxKeepAliveRequests="-1"
+maxThreads="1000" minSpareThreads="500" maxSpareThreads="500"
+enableLookups="false" redirectPort="8443" acceptCount="500"
+compression="on" compressionMinSize="2048"
+no CompressionUserAgents="gozilla.graviata"
+compressableMimeType="text/html,text.xml,text/plain,text/javascript,text/css"
+connectionTimeout="600000" disabledUploadTimeout="true" Server=""
+protocol="AJP/1.3" />
+<Engine jvmRoute="tomcat2" name="Catalina" defaultHost="localhost">
+
 ```
+- Session Clustering 톰켓 환경설정
+세션 클러스터링 설정은 톰켓에서 지정하는 것으로 Tomcat버전에 따라 설정 방법이 다릅니다. 각 버전에 따른 설정 방법은 tomcat레퍼런스 사이트에서 확인 가능합니다. 일단 sever.xml파일 내, Cluster라는 단어를 검색하고 주석으로 되어있는 Cluster엘리먼트에서 주석을 제거합니다.
+
+- AJP(Apache Jserv Protocol)와 mod_jk
+AJP는 웹서버 뒤에 있는 어플리케이션 서버로부터 웹서버로 들어오는 요청을 위임할 수 있는 바이너리 프로토콜입니다. 어플리케이션 서버로 핑을 할 수 있는 웹서버의 모니터링 기능을 지원합니다. <br />
+웹개발자들은 대체로 AJP를 여러 웹서버로부터 여러개 어플리케이션 서버로의 로드밸런스 구현에 이용됩니다. 세션들의 각각의 애플리케이션 서버 인스턴스의 이름을 갖는 라우팅 매커니즘을 사용하는 현재 어플리케이션 서버로 리다이렉트 됩니다. 이 경우 어플리케이션 서버를 위한 리버스 프록시로 웹서버로 동작합니다. <br />
+AJP는 mod_jk를 사용하는 Apache HTTP Server 1.x와 Proxy AJP를 사용하는 Apache 2.x와 mod_proxy와 proxy밸런서 모듈에서 같이 실행됩니다. 아직 릴리즈 되지 않은 lighthttpd 1.5버전과 nginx, grizzly2.1 그리고 iis에도 사용할 수 있습니다.또 AJP는 jetty서블릿 컨테이너로 동작하는 Apache Tomcat Servlet컨테이너에도 사용할 수 있습니다.<br />
+아파치와 톰켓이 연동하기 위해선 AJP를 통해 서로 통신을 하여야 합니다. AJP란, 아파치가 웹서버와 외부서비스을 연동하기 위해 정한 규약입니다. 아파치는 이를 사용하여 포트 80으로 들어오는 요청은 자신이 받고, 이 요청 중 서블릿을 필요로 하는 요청은 톰켓에 넘겨 처리합니다.
+
+#### 내부 repository를 사용하는 이유
+내부망 및 폐쇄망에서 Maven으로 설정하게 되면 라이브러리를 받을 수 없기때문에 개발이나 유지보수를 할 수 없다.
+외부인터넷에 접속 할 수 없을 경우에는 자체 repository를 설치하여 해당 pc만 외부네트워크를 켜거나 필요한 해당 라이브러리를 저장매체를 이용해서 옮겨서 repository에 등록하여 사용하는 방법을 사용하여야 한다.
+
+#### Maven vs Gredle
+- 어느 순간 gradle을 써야한다고 생각을 했다. Spring boot에서도 gradle을 쓰고 있는 시점에서 어느 정도는 익숙해야 한다고 생각한다. 그러나 왜 gradle인가
+
+##### Maven
+- Apache의 이름 아래 2004년 출시되었다.
+- Ant를 사용하던 개발자들의 불편함을 해소+부가기능 추가
+- Maven은 무엇인가?
+1) 빌드를 쉽게 할 수 있도록 해준다.
+2) pom.xml을 이용한 정형화된 빌드시스템
+3) 뛰어난 프로젝트 정보제공
+4) 개발가이드 라인제공
+5) 테스트 소스코드를 별도의 병렬소스 트리에 보관
+6) 테스트 케이스 명명규칙을 사용하여 테스트 위치 및 실행
+7) 테스트 케이스에 환경을 설정하고 테스트 준비를 위해 빌드를 사용자 정의하지 않아도 된다.
+8) 새로운 기능을 쉽게 설치할 수 있고 업데이트할 수 없음
+
+##### Gradle
+- Ant와 Maven의 장점을 모아모아 2012년 출시
+- Android OS의 빌드 도구로 채택됨
+- Gradle이란 무엇인가?
+1) Ant처럼 유연한 범용 빌드도구
+2) Maven을 사용할 수 있는 변환기능 컨벤션 프레임워크
+3) 멀티 프로젝트에 사용하기 좋음
+4) Apache lvy에 기반한 강력한 의존성관리
+5) Maven과 lvy레파지토리 완전지원
+6) 원격저장소나 pom, ivy파일 없이 연결되는 의존성 관리지원
+7) 빌드를 설명하는 풍부한 도메인모델
+
+##### Maven vs Gradle
+- Gradle에는 비교문서가 존재합니다.
+- Gradle이 시기적으로 늦게 나온만큼 사용성,성능등 비교적 뛰어난 스펙을 가지고 있다.
+
+##### Gradle이 Maven보다 좋은점
+- Build라는 동적인 요소를 XML로 정의하기에는 어려운 부분이 많다.
+- Maven은 설정 내용이 길어지고 가독성 떨어지다.
+- 의존관계가 복잡한 프로젝트 설정하기에 부적절하다.
+- 상속구조를 이용한 멀티 모듈구현이 가능하다.
+- 특정 설정을 소수의 모듈에서 공유하기 위해서는 부모 프로젝트를 생성하여 상속하게 해야함.
+- Gradle은 Groovy를 사용하기 때문에, 동적인 빌드는 Groovy스크립트로 플러그인을 호출하거나 직접코드를 짜면 된다.
+- Configuration Injection방식을 사용해서 공통 모듈을 상속해서 사용하는 단점을 커버했다. 설정 주입시 프로젝트의 조건을
+체크할 수 있어서 프로젝트별로 주입되는 설정을 다르게 할 수 있다.
+
+
 
 
 
